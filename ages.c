@@ -2,66 +2,6 @@
 #include <stdlib.h>
 #include "ages.h"
 
-Age *creerAge(int age)
-{
-    Age *nouveau = malloc(sizeof(Age));
-    int t;
-    int g;
-
-    if (nouveau == NULL) {
-        printf("Erreur : memoire insuffisante\n");
-        exit(1);
-    }
-
-    nouveau->age = age;
-    for (t = 0; t < 3; t++) {
-        for (g = 0; g < 2; g++) {
-            nouveau->compteur[t][g] = 0;
-        }
-    }
-    nouveau->suivant = NULL;
-
-    return nouveau;
-}
-
-Age *insererVictime(Age *tete, int age, int type, int genre)
-{
-    Age *precedent = NULL;
-    Age *courant = tete;
-
-    while (courant != NULL && courant->age < age) {
-        precedent = courant;
-        courant = courant->suivant;
-    }
-
-    if (courant == NULL || courant->age != age) {
-        Age *nouveau = creerAge(age);
-        nouveau->suivant = courant;
-
-        if (precedent == NULL) {
-            tete = nouveau;
-        } else {
-            precedent->suivant = nouveau;
-        }
-        courant = nouveau;
-    }
-
-    courant->compteur[type - 1][genre - 1]++;
-
-    return tete;
-}
-
-void libererListe(Age *tete)
-{
-    Age *suivant;
-
-    while (tete != NULL) {
-        suivant = tete->suivant;
-        free(tete);
-        tete = suivant;
-    }
-}
-
 void traitementAges(FILE *fichier)
 {
     char ligne[1000];
@@ -72,11 +12,7 @@ void traitementAges(FILE *fichier)
     int genre;
     int naissance;
     int age;
-    int t;
-    int g;
-    int total;
     Age *liste = NULL;
-    Age *courant;
 
     fgets(ligne, 1000, fichier);
 
@@ -92,7 +28,7 @@ void traitementAges(FILE *fichier)
             if (ligne[i] == ';') {
                 colonne++;
             } else if (colonne == 1) {
-                annee = annee * 10 + (ligne[i] - '0');
+                annee = annee * 10 + (ligne[i] - '0'); // annee = annee * 10 + (ligne[i] - '0');   /   "2005" : 2 -> 20 -> 200 -> 2005 
             } else if (colonne == 5) {
                 type = type * 10 + (ligne[i] - '0');
             } else if (colonne == 7) {
@@ -105,22 +41,188 @@ void traitementAges(FILE *fichier)
 
         age = annee - naissance;
 
-        if (type >= 1 && type <= 3 && genre >= 1 && genre <= 2 && age >= 0 && age <= 120) {
+        if (type >= 1 && type <= 3 && genre >= 1 && genre <= 2 && age >= 0 && age <= 120) {// verifie que le type est entre 1 et 3  et que l'age est entre 0 et 120
             liste = insererVictime(liste, age, type, genre);
         }
     }
 
-    courant = liste;
-    while (courant != NULL) {
-        total = 0;
-        for (t = 0; t < 3; t++) {
-            for (g = 0; g < 2; g++) {
-                total = total + courant->compteur[t][g];
+    int choix = -1;
+    int filtreType;
+    int filtreGenre;
+
+    while (choix != 0) {
+        printf("\n1 : par genre   2 : par type   0 : quitter\n");
+        printf("Choix : ");
+        scanf("%d", &choix);
+
+        if (choix == 1 || choix == 2) {
+            printf("Filtre type (0 tous, 1 conducteur, 2 passager, 3 pieton) : ");
+            scanf("%d", &filtreType);
+            printf("Filtre genre (0 tous, 1 homme, 2 femme) : ");
+            scanf("%d", &filtreGenre);
+
+            if (filtreType < 0 || filtreType > 3 || filtreGenre < 0 || filtreGenre > 2) {
+                printf("Filtre invalide\n");
+            } else {
+                afficherPyramide(liste, choix, filtreType, filtreGenre);
             }
+        } else if (choix != 0) {
+            printf("Choix invalide\n");
         }
-        printf("%d ans : %d victimes\n", courant->age, total);
-        courant = courant->suivant;
     }
 
     libererListe(liste);
+}
+
+Age *insererVictime(Age *tete, int age, int type, int genre)
+{
+    Age *precedent = NULL;
+    Age *courant = tete;
+
+    while (courant != NULL && courant->age < age) { // on parcours la pile jusqua arrive a lage exact
+        precedent = courant;
+        courant = courant->suivant;
+    }
+
+    if (courant == NULL || courant->age != age) { //on a 2 conditions la premiere courant==NULL alors on creer lage parceque
+        Age *nouveau = creerAge(age);               //l existe pas, et le deuxieme cas c si on arrive a un age qui existe mais qui ne correspond pas au notre
+        nouveau->suivant = courant;
+
+        if (precedent == NULL) {
+            tete = nouveau;
+        } else {
+            precedent->suivant = nouveau;
+        }
+        courant = nouveau;
+    }
+
+    courant->compteur[type - 1][genre - 1]++;
+
+    return tete;
+}
+
+Age *creerAge(int age)
+{
+    Age *nouveau = malloc(sizeof(Age));//    on creer un age 
+    int t;
+    int g;
+
+    if (nouveau == NULL) {
+        printf("Erreur : memoire insuffisante\n");              
+        exit(1);
+    }
+
+    nouveau->age = age;
+    for (t = 0; t < 3; t++) {
+        for (g = 0; g < 2; g++) {
+            nouveau->compteur[t][g] = 0;  // on initialise tout a 0 dans  le tableau en 2d avec le type et age
+        }
+    }
+    nouveau->suivant = NULL;
+
+    return nouveau;
+}
+
+void afficherPyramide(Age *tete, int choix, int filtreType, int filtreGenre)
+{
+    Age *courant;
+    int total = 0;
+    int maximum = 0;
+    int nb;
+    int longueur;
+    int j;
+    int hommes;
+    int femmes;
+    int conducteurs;
+    int passagers;
+    int pietons;
+
+    courant = tete;
+    while (courant != NULL) {
+        nb = compterVictimes(courant, filtreType, filtreGenre);
+        total = total + nb;
+        if (nb > maximum) {
+            maximum = nb;
+        }
+        courant = courant->suivant;
+    }
+
+    if (total == 0) {
+        printf("Aucune victime pour ces filtres\n");
+        return;
+    }
+
+    courant = tete;
+    while (courant != NULL) {
+        nb = compterVictimes(courant, filtreType, filtreGenre);
+
+        if (nb > 0) {
+            printf("%3d ans | ", courant->age);
+
+            longueur = nb * 50 / maximum;
+            for (j = 0; j < longueur; j++) {
+                printf("#");
+            }
+
+            printf(" %.2f %%", nb * 100.0 / total);
+
+            if (choix == 1) {
+                hommes = 0;
+                femmes = 0;
+                if (filtreGenre != 2) {
+                    hommes = compterVictimes(courant, filtreType, 1);
+                }
+                if (filtreGenre != 1) {
+                    femmes = compterVictimes(courant, filtreType, 2);
+                }
+                printf("  (hommes : %d, femmes : %d)", hommes, femmes);
+            } else {
+                conducteurs = 0;
+                passagers = 0;
+                pietons = 0;
+                if (filtreType == 0 || filtreType == 1) {
+                    conducteurs = compterVictimes(courant, 1, filtreGenre);
+                }
+                if (filtreType == 0 || filtreType == 2) {
+                    passagers = compterVictimes(courant, 2, filtreGenre);
+                }
+                if (filtreType == 0 || filtreType == 3) {
+                    pietons = compterVictimes(courant, 3, filtreGenre);
+                }
+                printf("  (conducteurs : %d, passagers : %d, pietons : %d)", conducteurs, passagers, pietons);
+            }
+            printf("\n");
+        }
+        courant = courant->suivant;
+    }
+
+    printf("Total : %d victimes\n", total);
+}
+
+int compterVictimes(Age *chainon, int filtreType, int filtreGenre)
+{
+    int total = 0;
+    int t;
+    int g;
+
+    for (t = 0; t < 3; t++) {
+        for (g = 0; g < 2; g++) {
+            if ((filtreType == 0 || t == filtreType - 1) && (filtreGenre == 0 || g == filtreGenre - 1)) {
+                total = total + chainon->compteur[t][g];
+            }
+        }
+    }
+
+    return total;
+}
+
+void libererListe(Age *tete)
+{
+    Age *suivant;
+
+    while (tete != NULL) {
+        suivant = tete->suivant;
+        free(tete);
+        tete = suivant;
+    }
 }
