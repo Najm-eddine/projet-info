@@ -139,7 +139,7 @@ void afficherPyramide(Age *tete, int choix, int filtreType, int filtreGenre)
 
     courant = tete;
     while (courant != NULL) {
-        nb = compterVictimes(courant, filtreType, filtreGenre);
+        nb = compterVictimes(courant, filtreType, filtreGenre);  //ici on cherche le nombre de victime correspondant au critere de filtre pour chaque age
         total = total + nb;
         if (nb > maximum) {
             maximum = nb;
@@ -157,11 +157,11 @@ void afficherPyramide(Age *tete, int choix, int filtreType, int filtreGenre)
         nb = compterVictimes(courant, filtreType, filtreGenre);
 
         if (nb > 0) {
-            printf("%3d ans | ", courant->age);
+            printf("%3d ans | ", courant->age);  // permet dafficehr tout les ages de la liste qui presente au moins une victime
 
             longueur = nb * 50 / maximum;
             for (j = 0; j < longueur; j++) {
-                printf("#");
+                printf("█");
             }
 
             printf(" %.2f %%", nb * 100.0 / total);
