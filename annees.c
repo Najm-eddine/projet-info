@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "annees.h"
 
 void traitementAnnees(FILE *fichier)
@@ -10,9 +11,16 @@ void traitementAnnees(FILE *fichier)
     int annee;
     int idAccident;
     int gravite;
+    char *dejaVu;
 
-    
-    static char dejaVu[20][100000];
+    dejaVu = malloc(20 * 100000);
+    if (dejaVu == NULL) {
+        printf("Erreur : memoire insuffisante\n");
+        exit(1);
+    }
+    for (i = 0; i < 20 * 100000; i++) {
+        dejaVu[i] = 0;
+    }
 
     for (i = 0; i < 20; i++) {
         annees[i].nbAccidents = 0;
@@ -47,9 +55,8 @@ void traitementAnnees(FILE *fichier)
         if (annee >= 2005 && annee <= 2024) {
             int indice = annee - 2005;
 
-            
-            if (idAccident < 100000 && dejaVu[indice][idAccident] == 0) {
-                dejaVu[indice][idAccident] = 1;
+            if (idAccident >= 0 && idAccident < 100000 && dejaVu[indice * 100000 + idAccident] == 0) {
+                dejaVu[indice * 100000 + idAccident] = 1;
                 annees[indice].nbAccidents++;
             }
 
@@ -64,6 +71,9 @@ void traitementAnnees(FILE *fichier)
             }
         }
     }
+
+    free(dejaVu);
+
     int choix=-1;
 
     while (choix != 0) {
