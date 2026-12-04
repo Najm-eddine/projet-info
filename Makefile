@@ -1,20 +1,8 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -std=c11
 
-crashTech: main.o annees.o ages.o accidents.o
-	$(CC) $(CFLAGS) main.o annees.o ages.o accidents.o -o crashTech
-
-main.o: main.c main.h annees.h ages.h accidents.h
-	$(CC) $(CFLAGS) -c main.c -o main.o
-
-annees.o: annees.c annees.h
-	$(CC) $(CFLAGS) -c annees.c -o annees.o
-
-ages.o: ages.c ages.h
-	$(CC) $(CFLAGS) -c ages.c -o ages.o
-
-accidents.o: accidents.c accidents.h
-	$(CC) $(CFLAGS) -c accidents.c -o accidents.o
+crashTech: main.c main.h annees.c annees.h ages.c ages.h accidents.c accidents.h
+	$(CC) $(CFLAGS) main.c annees.c ages.c accidents.c -o crashTech
 
 .PHONY: run clean
 
@@ -22,4 +10,4 @@ run: crashTech
 	./crashTech $(ARGS)
 
 clean:
-	rm -f *.o crashTech
+	rm -f crashTech
