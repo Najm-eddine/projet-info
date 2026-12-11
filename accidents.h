@@ -20,3 +20,17 @@ typedef struct Accident {
     struct Accident *gauche;
     struct Accident *droite;
 } Accident;
+
+Accident *creerAccident(long long cle);
+Accident *rotationGauche(Accident *a);
+Accident *rotationDroite(Accident *a);
+Accident *doubleRotationGauche(Accident *a);
+Accident *doubleRotationDroite(Accident *a);
+Accident *equilibrerAVL(Accident *a);
+Accident *insererAVL(Accident *a, long long cle, int *h);
+Accident *rechercherAVL(Accident *a, long long cle);
+Vehicule *trouverVehicule(Accident *accident, char id[], int trajet, int type);
+void ajouterVictime(Vehicule *vehicule, int age, int genre, int gravite, int type);
+void afficherAccident(Accident *accident);
+void libererAVL(Accident *a);
+void traitementAccidents(FILE *fichier);
