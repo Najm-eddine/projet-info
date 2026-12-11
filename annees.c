@@ -78,6 +78,8 @@ void traitementAnnees(FILE *fichier)
     int choix=-1;
 
     while (choix != 0) {
+        effacerEcran();
+        printf("===== YEAR_DATA =====\n\n");
         printf("Annee (0 pour quitter) : ");
         choix = lireEntier();
 
@@ -89,9 +91,10 @@ void traitementAnnees(FILE *fichier)
             printf("Tues : %d\n", annees[indice].nbTues);
             printf("Blesses graves : %d\n", annees[indice].nbBlessesGraves);
             printf("Blesses legers : %d\n", annees[indice].nbBlessesLegers);
+            attendreEntree();
         } else if (choix != 0) {
-            printf("Annee invalide\n");
+            printf("Erreur : annee invalide\n");
+            attendreEntree();
         }
     }
-
 }

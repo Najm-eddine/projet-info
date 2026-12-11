@@ -385,7 +385,9 @@ void traitementAccidents(FILE *fichier)
     int idCherche;
 
     while (anneeCherchee != 0) {
-        printf("\nAnnee de l'accident (0 pour quitter) : ");
+        effacerEcran();
+        printf("===== CRASH_DATA =====\n\n");
+        printf("Annee de l'accident (0 pour quitter) : ");
         anneeCherchee = lireEntier();
 
         if (anneeCherchee != 0) {
@@ -401,6 +403,7 @@ void traitementAccidents(FILE *fichier)
                 printf("\n===== Accident %d / %d =====\n", anneeCherchee, idCherche);
                 afficherAccident(accident);
             }
+            attendreEntree();
         }
     }
 

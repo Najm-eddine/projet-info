@@ -13,13 +13,35 @@ int lireEntier(void)
         return 0;
     }
 
-    if (resultat != 1) {
+    c = getchar();
+
+    if (c != '\n' && c != EOF) {
+        resultat = 0;
+    }
+
+    while (c != '\n' && c != EOF) {
         c = getchar();
-        while (c != '\n' && c != EOF) {
-            c = getchar();
-        }
+    }
+
+    if (resultat != 1) {
         return -1;
     }
 
     return nombre;
+}
+
+void effacerEcran(void)
+{
+    printf("\033[H\033[2J\033[3J");
+}
+
+void attendreEntree(void)
+{
+    int c;
+
+    printf("\nAppuyez sur Entree pour continuer...");
+    c = getchar();
+    while (c != '\n' && c != EOF) {
+        c = getchar();
+    }
 }

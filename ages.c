@@ -52,7 +52,9 @@ void traitementAges(FILE *fichier)
     int filtreGenre;
 
     while (choix != 0) {
-        printf("\n1 : par genre   2 : par type   0 : quitter\n");
+        effacerEcran();
+        printf("===== AGE_DATA =====\n\n");
+        printf("1 : par genre   2 : par type   0 : quitter\n");
         printf("Choix : ");
         choix = lireEntier();
 
@@ -63,12 +65,14 @@ void traitementAges(FILE *fichier)
             filtreGenre = lireEntier();
 
             if (filtreType < 0 || filtreType > 3 || filtreGenre < 0 || filtreGenre > 2) {
-                printf("Filtre invalide\n");
+                printf("Erreur : filtre invalide\n");
             } else {
                 afficherPyramide(liste, choix, filtreType, filtreGenre);
             }
+            attendreEntree();
         } else if (choix != 0) {
-            printf("Choix invalide\n");
+            printf("Erreur : choix invalide\n");
+            attendreEntree();
         }
     }
 
@@ -162,7 +166,7 @@ void afficherPyramide(Age *tete, int choix, int filtreType, int filtreGenre)
 
             longueur = nb * 50 / maximum;
             for (j = 0; j < longueur; j++) {
-                printf("█");
+                printf("#");
             }
 
             printf(" %.2f %%", nb * 100.0 / total);
