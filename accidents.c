@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "accidents.h"
+#include "saisie.h"
 
 Accident *creerAccident(long long cle)
 {
@@ -385,11 +386,11 @@ void traitementAccidents(FILE *fichier)
 
     while (anneeCherchee != 0) {
         printf("\nAnnee de l'accident (0 pour quitter) : ");
-        scanf("%d", &anneeCherchee);
+        anneeCherchee = lireEntier();
 
         if (anneeCherchee != 0) {
             printf("Numero de l'accident : ");
-            scanf("%d", &idCherche);
+            idCherche = lireEntier();
 
             cle = (long long)anneeCherchee * 100000000 + idCherche;
             accident = rechercherAVL(racine, cle);
