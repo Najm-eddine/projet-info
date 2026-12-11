@@ -2,6 +2,7 @@
 #include "saisie.h"
 
 int lireEntier(void)
+
 {
     int nombre;
     int resultat;

@@ -212,7 +212,7 @@ void afficherAccident(Accident *accident)
     Victime *victime;
 
     while (vehicule != NULL) {
-        printf("Vehicule %s - trajet : ", vehicule->id);
+        printf("\n  Vehicule %s - trajet : ", vehicule->id);
         if (vehicule->trajet == 1) {
             printf("domicile - travail\n");
         } else if (vehicule->trajet == 2) {
@@ -231,7 +231,7 @@ void afficherAccident(Accident *accident)
 
         victime = vehicule->victimes;
         while (victime != NULL) {
-            printf("   - ");
+            printf("     - ");
 
             if (victime->type == 1) {
                 printf("conducteur");
@@ -406,7 +406,8 @@ void traitementAccidents(FILE *fichier)
             if (accident == NULL) {
                 printf("\n\033[31m  Aucun accident ne correspond a cette recherche\033[0m\n");   
             } else {
-                printf("\n===== Accident %d / %d =====\n", anneeCherchee, idCherche);
+                printf("\n  Accident %d / %d\n", anneeCherchee, idCherche);
+                printf("  ------------------------\n");
                 afficherAccident(accident);
             }
             attendreEntree();
