@@ -2,11 +2,13 @@
 
 int main(int argc, char *argv[])
 {
+    // argc doit valoir 3 : le nom du programme, le mode (YEAR_DATA, AGE_DATA ou CRASH_DATA) et le fichier csv
     if (argc != 3) {
         printf("Erreur : nombre d'arguments incorrect\n");
         return 1;
     }
 
+    // ouverture du fichier en lecture, fopen renvoie NULL si il existe pas
     FILE *fichier = fopen(argv[2], "r");
 
     if (fichier == NULL) {
@@ -14,6 +16,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    // on lit la 1ere ligne pour verifier que c'est bien un fichier d'accidents (memes noms de colonnes)
     char entete[1000];
 
     if (fgets(entete, 1000, fichier) == NULL) {
@@ -28,8 +31,10 @@ int main(int argc, char *argv[])
         return 1;
     }
 
+    // on revient au debut du fichier, sinon le fgets du debut de chaque mode sauterait la 1ere victime
     rewind(fichier);
 
+    // strcmp renvoie 0 si les deux textes sont identiques : on lance le mode demande
     if (strcmp(argv[1], "YEAR_DATA") == 0) {
         traitementAnnees(fichier);
     } else if (strcmp(argv[1], "AGE_DATA") == 0) {
