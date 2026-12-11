@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "ages.h"
+#include "saisie.h"
 
 void traitementAges(FILE *fichier)
 {
@@ -53,13 +54,13 @@ void traitementAges(FILE *fichier)
     while (choix != 0) {
         printf("\n1 : par genre   2 : par type   0 : quitter\n");
         printf("Choix : ");
-        scanf("%d", &choix);
+        choix = lireEntier();
 
         if (choix == 1 || choix == 2) {
             printf("Filtre type (0 tous, 1 conducteur, 2 passager, 3 pieton) : ");
-            scanf("%d", &filtreType);
+            filtreType = lireEntier();
             printf("Filtre genre (0 tous, 1 homme, 2 femme) : ");
-            scanf("%d", &filtreGenre);
+            filtreGenre = lireEntier();
 
             if (filtreType < 0 || filtreType > 3 || filtreGenre < 0 || filtreGenre > 2) {
                 printf("Filtre invalide\n");
