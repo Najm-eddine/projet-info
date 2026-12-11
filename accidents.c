@@ -6,6 +6,7 @@
 
 Accident *creerAccident(long long cle)
 {
+    // nouveau noeud : une feuille sans fils et sans vehicule pour l'instant
     Accident *nouveau = malloc(sizeof(Accident));
 
     if (nouveau == NULL) {
@@ -22,6 +23,7 @@ Accident *creerAccident(long long cle)
     return nouveau;
 }
 
+// max et min de deux entiers, pour recalculer les equilibres dans les rotations
 int maximum(int a, int b)
 {
     if (a > b) {
@@ -40,6 +42,7 @@ int minimum(int a, int b)
 
 Accident *rotationGauche(Accident *a)
 {
+    // le fils droit (pivot) remonte a la place de a, et a devient son fils gauche
     Accident *pivot = a->droite;
     int eqA = a->equilibre;
     int eqP = pivot->equilibre;
@@ -47,6 +50,7 @@ Accident *rotationGauche(Accident *a)
     a->droite = pivot->gauche;
     pivot->gauche = a;
 
+    // on recalcule les equilibres de a et du pivot a partir des anciennes valeurs (eqA et eqP)
     a->equilibre = eqA - maximum(eqP, 0) - 1;
     pivot->equilibre = minimum(minimum(eqA - 2, eqA + eqP - 2), eqP - 1);
 
@@ -55,6 +59,7 @@ Accident *rotationGauche(Accident *a)
 
 Accident *rotationDroite(Accident *a)
 {
+    // pareil que rotationGauche dans l'autre sens : le fils gauche remonte
     Accident *pivot = a->gauche;
     int eqA = a->equilibre;
     int eqP = pivot->equilibre;
@@ -68,6 +73,7 @@ Accident *rotationDroite(Accident *a)
     return pivot;
 }
 
+// quand le fils penche de l'autre cote, une simple rotation ne suffit pas : on tourne d'abord le fils, puis le noeud
 Accident *doubleRotationGauche(Accident *a)
 {
     a->droite = rotationDroite(a->droite);
@@ -82,6 +88,8 @@ Accident *doubleRotationDroite(Accident *a)
 
 Accident *equilibrerAVL(Accident *a)
 {
+    // 2 = trop lourd a droite, -2 = trop lourd a gauche
+    // si le fils penche du meme cote, une rotation simple suffit, sinon il faut une double
     if (a->equilibre >= 2) {
         if (a->droite->equilibre >= 0) {
             return rotationGauche(a);
@@ -100,11 +108,15 @@ Accident *equilibrerAVL(Accident *a)
 
 Accident *insererAVL(Accident *a, long long cle, int *h)
 {
+    // *h dit au noeud du dessus si la hauteur a augmente (1) ou pas (0)
+    // place vide : on cree l'accident ici, la hauteur augmente
     if (a == NULL) {
         *h = 1;
         return creerAccident(cle);
     }
 
+    // on descend a gauche ou a droite, a gauche *h devient negatif car equilibre = droite - gauche
+    // si la cle existe deja, l'accident est deja dans l'arbre et on ne change rien
     if (cle < a->cle) {
         a->gauche = insererAVL(a->gauche, cle, h);
         *h = -*h;
@@ -115,6 +127,8 @@ Accident *insererAVL(Accident *a, long long cle, int *h)
         return a;
     }
 
+    // la hauteur a change : on met a jour l'equilibre et on reequilibre si besoin
+    // si l'equilibre revient a 0, la hauteur de ce noeud n'a pas bouge et ca s'arrete la
     if (*h != 0) {
         a->equilibre = a->equilibre + *h;
         a = equilibrerAVL(a);
@@ -130,6 +144,7 @@ Accident *insererAVL(Accident *a, long long cle, int *h)
 
 Accident *rechercherAVL(Accident *a, long long cle)
 {
+    // cles plus petites a gauche, plus grandes a droite, renvoie NULL si l'accident n'existe pas
     while (a != NULL && a->cle != cle) {
         if (cle < a->cle) {
             a = a->gauche;
@@ -146,6 +161,8 @@ Vehicule *trouverVehicule(Accident *accident, char id[], int trajet, int type)
     Vehicule *dernier = NULL;
     Vehicule *nouveau;
 
+    // si le vehicule est deja dans l'accident on le renvoie
+    // on met a jour son trajet si c'est le conducteur (type 1) ou si le trajet n'etait pas encore connu
     while (courant != NULL) {
         if (strcmp(courant->id, id) == 0) {
             if (type == 1 && trajet != 0) {
@@ -159,6 +176,7 @@ Vehicule *trouverVehicule(Accident *accident, char id[], int trajet, int type)
         courant = courant->suivant;
     }
 
+    // vehicule pas trouve : on le cree et on l'ajoute a la fin de la liste
     nouveau = malloc(sizeof(Vehicule));
     if (nouveau == NULL) {
         printf("Erreur : memoire insuffisante\n");
@@ -195,6 +213,7 @@ void ajouterVictime(Vehicule *vehicule, int age, int genre, int gravite, int typ
     nouvelle->type = type;
     nouvelle->suivant = NULL;
 
+    // on ajoute la victime a la fin de la liste, pour garder l'ordre du fichier
     if (vehicule->victimes == NULL) {
         vehicule->victimes = nouvelle;
     } else {
@@ -211,6 +230,7 @@ void afficherAccident(Accident *accident)
     Vehicule *vehicule = accident->vehicules;
     Victime *victime;
 
+    // pour chaque vehicule de l'accident, on affiche son trajet puis ses victimes
     while (vehicule != NULL) {
         printf("\n  Vehicule %s - trajet : ", vehicule->id);
         if (vehicule->trajet == 1) {
@@ -229,6 +249,7 @@ void afficherAccident(Accident *accident)
             printf("non renseigne\n");
         }
 
+        // une ligne par victime : type, age, genre et gravite
         victime = vehicule->victimes;
         while (victime != NULL) {
             printf("     - ");
@@ -286,6 +307,7 @@ void libererAVL(Accident *a)
         return;
     }
 
+    // on libere d'abord les deux fils, puis les victimes et les vehicules de ce noeud, et le noeud en dernier
     libererAVL(a->gauche);
     libererAVL(a->droite);
 
@@ -326,8 +348,10 @@ void traitementAccidents(FILE *fichier)
     Accident *accident;
     Vehicule *vehicule;
 
+    // on saute la 1ere ligne (les noms des colonnes)
     fgets(ligne, 1000, fichier);
 
+    // on lit le fichier ligne par ligne (une ligne = une victime)
     while (fgets(ligne, 1000, fichier) != NULL) {
         colonne = 1;
         annee = 0;
@@ -340,6 +364,8 @@ void traitementAccidents(FILE *fichier)
         k = 0;
         i = 0;
 
+        // on lit la ligne caractere par caractere, chaque ';' fait passer a la colonne suivante
+        // l'id du vehicule est garde en texte, 7 caracteres max pour ne pas deborder du tableau
         while (ligne[i] != '\0' && ligne[i] != '\n') {
             if (ligne[i] == ';') {
                 colonne++;
@@ -365,15 +391,20 @@ void traitementAccidents(FILE *fichier)
             }
             i++;
         }
+        // on termine la chaine de l'id
         idVehicule[k] = '\0';
 
+        // age de la victime, -1 si il est incoherent (il sera affiche "age inconnu")
         age = annee - naissance;
         if (age < 0 || age > 120) {
             age = -1;
         }
 
+        // un meme numero peut revenir sur plusieurs annees, donc la cle colle l'annee devant le numero
+        // ex : annee 2005, accident 12 -> 200500000012
         cle = (long long)annee * 100000000 + idAccident;
 
+        // on ajoute l'accident dans l'AVL (rien si il y est deja), on le recupere, puis on y range le vehicule et la victime
         h = 0;
         racine = insererAVL(racine, cle, &h);
         accident = rechercherAVL(racine, cle);
@@ -384,8 +415,10 @@ void traitementAccidents(FILE *fichier)
     int anneeCherchee = -1;
     int idCherche;
 
+    // menu : on demande l'annee puis le numero, on cherche l'accident et on l'affiche, 0 pour quitter
     while (anneeCherchee != 0) {
         effacerEcran();
+        // titre du menu en gras : \033[1m active le gras, \033[0m remet le texte normal
         printf("\033[1m");                                          
         printf("╔══════════════════════════════╗\n");               
         printf("║          CRASH_DATA          ║\n");               
@@ -404,6 +437,7 @@ void traitementAccidents(FILE *fichier)
             accident = rechercherAVL(racine, cle);
 
             if (accident == NULL) {
+                // \033[31m ecrit le message en rouge, \033[0m remet la couleur normale
                 printf("\n\033[31m  Aucun accident ne correspond a cette recherche\033[0m\n");   
             } else {
                 printf("\n  Accident %d / %d\n", anneeCherchee, idCherche);
@@ -414,5 +448,6 @@ void traitementAccidents(FILE *fichier)
         }
     }
 
+    // on libere tout l'arbre avant de quitter
     libererAVL(racine);
 }
