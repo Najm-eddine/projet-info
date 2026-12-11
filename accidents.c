@@ -386,19 +386,25 @@ void traitementAccidents(FILE *fichier)
 
     while (anneeCherchee != 0) {
         effacerEcran();
-        printf("===== CRASH_DATA =====\n\n");
-        printf("Annee de l'accident (0 pour quitter) : ");
+        printf("\033[1m");                                          
+        printf("╔══════════════════════════════╗\n");               
+        printf("║          CRASH_DATA          ║\n");               
+        printf("║     Detail d'un accident     ║\n");               
+        printf("╚══════════════════════════════╝\n\n");             
+        printf("\033[0m");                                          
+                                                                    
+        printf("  Annee de l'accident (0 pour quitter) : ");        
         anneeCherchee = lireEntier();
 
         if (anneeCherchee != 0) {
-            printf("Numero de l'accident : ");
+            printf("  Numero de l'accident : ");                    
             idCherche = lireEntier();
 
             cle = (long long)anneeCherchee * 100000000 + idCherche;
             accident = rechercherAVL(racine, cle);
 
             if (accident == NULL) {
-                printf("Aucun accident ne correspond a cette recherche\n");
+                printf("\n\033[31m  Aucun accident ne correspond a cette recherche\033[0m\n");   
             } else {
                 printf("\n===== Accident %d / %d =====\n", anneeCherchee, idCherche);
                 afficherAccident(accident);
