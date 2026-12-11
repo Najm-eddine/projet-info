@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "annees.h"
+#include "saisie.h"
 
 void traitementAnnees(FILE *fichier)
 {
@@ -78,7 +79,7 @@ void traitementAnnees(FILE *fichier)
 
     while (choix != 0) {
         printf("Annee (0 pour quitter) : ");
-        scanf("%d", &choix);
+        choix = lireEntier();
 
         if (choix >= 2005 && choix <= 2024) {
             int indice = choix - 2005;
