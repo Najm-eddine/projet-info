@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
     } else if (strcmp(argv[1], "AGE_DATA") == 0) {
         traitementAges(fichier);
     } else if (strcmp(argv[1], "CRASH_DATA") == 0) {
-        printf("Mode CRASH_DATA\n");
+        traitementAccidents(fichier);
     } else {
         printf("Erreur : mode inconnu\n");
         fclose(fichier);
